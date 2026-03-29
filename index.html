@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luna — Period Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #c9707a;
+    --rose-light: #e8a4ac;
+    --rose-pale: #f9eff0;
+    --rose-deep: #8b3a42;
+    --blush: #f2d9dc;
+    --cream: #fdf8f5;
+    --warm-white: #fffaf8;
+    --text-dark: #2c1f22;
+    --text-mid: #6b4a50;
+    --text-soft: #a07880;
+    --gold: #c9a96e;
+    --shadow: 0 4px 32px rgba(140, 60, 70, 0.10);
+    --shadow-soft: 0 2px 16px rgba(140, 60, 70, 0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Soft background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 15% 20%, rgba(201,112,122,0.08) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 75%, rgba(201,112,122,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(249,239,240,0.5) 0%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .logo-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--rose-deep) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 32px rgba(201,112,122,0.35);
+    font-size: 24px;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.6rem, 5vw, 3.8rem);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    color: var(--text-dark);
+    line-height: 1.1;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--rose);
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Status Card */
+  .status-card {
+    background: linear-gradient(135deg, var(--rose-deep) 0%, #6b2d35 100%);
+    border-radius: 24px;
+    padding: 36px 40px;
+    margin-bottom: 32px;
+    color: white;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+    animation: fadeUp 0.8s 0.15s ease both;
+    box-shadow: 0 16px 48px rgba(139, 58, 66, 0.30);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .status-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .status-card::after {
+    content: '';
+    position: absolute;
+    bottom: -60px;
+    left: 20%;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .stat-item { position: relative; z-index: 1; }
+
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.9rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .stat-sub {
+    font-size: 0.78rem;
+    opacity: 0.7;
+    margin-top: 3px;
+  }
+
+  .stat-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    margin-top: 6px;
+  }
+
+  /* Affirmation banner */
+  .affirmation {
+    background: var(--warm-white);
+    border: 1px solid var(--blush);
+    border-left: 4px solid var(--rose-light);
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin-bottom: 32px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--text-mid);
+    animation: fadeUp 0.8s 0.25s ease both;
+    line-height: 1.5;
+  }
+
+  /* Grid layout */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.35s ease both;
+  }
+
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .status-card { grid-template-columns: 1fr; gap: 16px; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--warm-white);
+    border: 1px solid rgba(201,112,122,0.12);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--rose-deep);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title span { font-size: 1rem; }
+
+  .card-desc {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+
+  /* Form elements */
+  label {
+    display: block;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+
+  input[type="date"], input[type="email"], input[type="number"], select {
+    width: 100%;
+    padding: 11px 16px;
+    border: 1px solid rgba(201,112,122,0.2);
+    border-radius: 10px;
+    background: var(--rose-pale);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    outline: none;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--rose);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(201,112,122,0.1);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--rose) 0%, var(--rose-deep) 100%);
+    color: white;
+    box-shadow: 0 4px 20px rgba(201,112,122,0.35);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(201,112,122,0.45);
+  }
+
+  .btn-secondary {
+    background: var(--blush);
+    color: var(--rose-deep);
+    margin-top: 8px;
+  }
+
+  .btn-secondary:hover { background: var(--rose-light); color: white; }
+
+  /* History list */
+  .history-card {
+    background: var(--warm-white);
+    border: 1px solid rgba(201,112,122,0.12);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tab {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(201,112,122,0.2);
+    background: transparent;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--rose);
+    color: white;
+    border-color: var(--rose);
+  }
+
+  .date-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .date-list::-webkit-scrollbar { width: 4px; }
+  .date-list::-webkit-scrollbar-track { background: var(--rose-pale); border-radius: 4px; }
+  .date-list::-webkit-scrollbar-thumb { background: var(--rose-light); border-radius: 4px; }
+
+  .date-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: var(--rose-pale);
+    border: 1px solid rgba(201,112,122,0.1);
+    transition: all 0.2s;
+    animation: fadeIn 0.3s ease both;
+  }
+
+  .date-item:hover { background: var(--blush); border-color: var(--rose-light); }
+
+  .date-item.editing { border-color: var(--rose); background: white; box-shadow: 0 0 0 3px rgba(201,112,122,0.1); }
+
+  .date-item-left { display: flex; align-items: center; gap: 12px; }
+
+  .date-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--rose);
+    flex-shrink: 0;
+  }
+
+  .date-year-badge {
+    font-size: 0.7rem;
+    color: var(--text-soft);
+    background: rgba(201,112,122,0.12);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .date-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: var(--text-dark);
+  }
+
+  .date-days {
+    font-size: 0.75rem;
+    color: var(--text-soft);
+    margin-top: 1px;
+  }
+
+  .date-actions { display: flex; gap: 6px; }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .icon-btn.edit { background: var(--blush); color: var(--rose-deep); }
+  .icon-btn.delete { background: #fde8e8; color: #c05050; }
+  .icon-btn:hover { transform: scale(1.1); }
+
+  .edit-input {
+    width: auto !important;
+    padding: 4px 8px !important;
+    margin: 0 !important;
+    font-size: 0.85rem !important;
+    border-radius: 6px !important;
+  }
+
+  .save-btn {
+    background: var(--rose) !important;
+    color: white;
+    border-radius: 6px;
+    border: none;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .save-btn:hover { background: var(--rose-deep) !important; }
+
+  /* Notification card */
+  .notif-card {
+    background: var(--warm-white);
+    border: 1px solid rgba(201,112,122,0.12);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow-soft);
+    animation: fadeUp 0.8s 0.55s ease both;
+    margin-bottom: 24px;
+  }
+
+  .notif-status {
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    margin-top: 8px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .notif-status.success {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #166534;
+    display: block;
+  }
+
+  .notif-status.warning {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    display: block;
+  }
+
+  .notif-status.info {
+    background: var(--rose-pale);
+    border: 1px solid var(--rose-light);
+    color: var(--rose-deep);
+    display: block;
+  }
+
+  /* Next prediction */
+  .prediction-box {
+    background: linear-gradient(135deg, #fdf0f1 0%, #fdf8f5 100%);
+    border: 1px solid rgba(201,112,122,0.18);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-top: 16px;
+  }
+
+  .pred-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+  }
+
+  .pred-date {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    color: var(--rose-deep);
+    font-weight: 400;
+  }
+
+  .pred-days {
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    margin-top: 2px;
+  }
+
+  .reminder-window {
+    font-size: 0.8rem;
+    color: var(--rose);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-soft);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+  }
+
+  /* Export Report Section */
+  .export-card {
+    background: linear-gradient(135deg, #fff8f8 0%, var(--warm-white) 100%);
+    border: 1px solid rgba(201,112,122,0.15);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.6s ease both;
+  }
+
+  .report-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 640px) { .report-options { grid-template-columns: 1fr; } }
+
+  .report-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(201,112,122,0.15);
+    background: var(--rose-pale);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    font-weight: 400;
+  }
+
+  .report-option:hover { border-color: var(--rose); background: var(--blush); }
+
+  .report-option input[type="checkbox"] { accent-color: var(--rose); width: 15px; height: 15px; }
+
+  .report-option .opt-icon { font-size: 1rem; }
+
+  .btn-export {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, var(--rose-deep) 0%, #5e2028 100%);
+    color: white;
+    box-shadow: 0 4px 20px rgba(139,58,66,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-export:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(139,58,66,0.45); }
+  .btn-export:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .export-progress {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: var(--rose-pale);
+    border-radius: 10px;
+    font-size: 0.83rem;
+    color: var(--text-mid);
+    border: 1px solid var(--blush);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    height: 4px;
+    background: var(--blush);
+    border-radius: 4px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose-light), var(--rose));
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--rose-deep);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    opacity: 0;
+    transition: all 0.35s;
+    pointer-events: none;
+    z-index: 1000;
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(139,58,66,0.4);
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--blush), transparent);
+    margin: 28px 0;
+  }
+
+  .avg-cycle {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    margin-top: 10px;
+    text-align: center;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="logo-icon">🌸</div>
+    <h1>Luna<em> Cycle</em></h1>
+    <p class="subtitle">Your personal period tracker</p>
+  </header>
+
+  <!-- Status Overview -->
+  <div class="status-card" id="statusCard">
+    <div class="stat-item">
+      <div class="stat-label">Last Period</div>
+      <div class="stat-value" id="lastDateStat">—</div>
+      <div class="stat-sub" id="lastDaysAgo">—</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Next Expected</div>
+      <div class="stat-value" id="nextDateStat">—</div>
+      <div class="stat-sub" id="nextDaysUntil">—</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Avg Cycle</div>
+      <div class="stat-value" id="avgCycleStat">—</div>
+      <div class="stat-sub">days</div>
+      <div class="stat-badge" id="totalEntries">0 cycles logged</div>
+    </div>
+  </div>
+
+  <!-- Affirmation -->
+  <div class="affirmation" id="affirmation">
+    "Your body holds the wisdom of the moon — cyclical, powerful, and beautifully in tune."
+  </div>
+
+  <!-- Add & Notify Grid -->
+  <div class="grid-2">
+
+    <!-- Add Date -->
+    <div class="card">
+      <div class="card-title"><span>📅</span> Log a Date</div>
+      <p class="card-desc">Record your period start date</p>
+
+      <label>Period Start Date</label>
+      <input type="date" id="newDate">
+
+      <label>Cycle Length (days)</label>
+      <input type="number" id="cycleLength" value="28" min="20" max="45">
+
+      <button class="btn btn-primary" onclick="addDate()">+ Add to Tracker</button>
+    </div>
+
+    <!-- Email Notification -->
+    <div class="card">
+      <div class="card-title"><span>🔔</span> Email Reminder</div>
+      <p class="card-desc">Get notified 3 days before your next period</p>
+
+      <label>Your Email Address</label>
+      <input type="email" id="emailInput" placeholder="your@email.com">
+
+      <label>Reminder Days Before</label>
+      <select id="reminderDays">
+        <option value="3" selected>3 days before</option>
+        <option value="5">5 days before</option>
+        <option value="7">7 days before</option>
+      </select>
+
+      <button class="btn btn-primary" onclick="scheduleReminder()">Set Reminder</button>
+      <div id="notifStatus" class="notif-status"></div>
+    </div>
+
+  </div>
+
+  <!-- Prediction Box -->
+  <div class="notif-card">
+    <div class="card-title"><span>🌙</span> Cycle Prediction</div>
+    <p class="card-desc">Based on your logged history</p>
+    <div class="prediction-box">
+      <div class="pred-label">Next Period Predicted On</div>
+      <div class="pred-date" id="predDate">Log dates to see prediction</div>
+      <div class="pred-days" id="predDays"></div>
+      <div class="reminder-window" id="reminderWindow"></div>
+    </div>
+    <p class="avg-cycle" id="avgCycleNote"></p>
+  </div>
+
+  <!-- Export Report -->
+  <div class="export-card">
+    <div class="card-title"><span>📄</span> Export Report</div>
+    <p class="card-desc">Download a beautiful PDF report of your cycle history & predictions</p>
+
+    <div class="report-options">
+      <label class="report-option">
+        <input type="checkbox" id="ropt-history" checked>
+        <span class="opt-icon">🗓️</span> Full Date History
+      </label>
+      <label class="report-option">
+        <input type="checkbox" id="ropt-cycles" checked>
+        <span class="opt-icon">📊</span> Cycle Length Analysis
+      </label>
+      <label class="report-option">
+        <input type="checkbox" id="ropt-irregular" checked>
+        <span class="opt-icon">⚠️</span> Irregularity Notes
+      </label>
+      <label class="report-option">
+        <input type="checkbox" id="ropt-predictions" checked>
+        <span class="opt-icon">🌙</span> Next 6-Month Predictions
+      </label>
+    </div>
+
+    <button class="btn-export" onclick="generateReport()" id="exportBtn">
+      <span>✨</span> Download PDF Report
+    </button>
+    <div class="export-progress" id="exportProgress">
+      <span id="exportMsg">Preparing your report...</span>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+
+  <!-- Date History -->
+  <div class="history-card">
+    <div class="history-header">
+      <div>
+        <div class="card-title"><span>🗓️</span> Period History</div>
+        <p class="card-desc" style="margin:0">All your logged dates — click ✏️ to edit</p>
+      </div>
+      <div class="filter-tabs">
+        <button class="tab active" onclick="filterDates('all', this)">All</button>
+        <button class="tab" onclick="filterDates('2026', this)">2026</button>
+        <button class="tab" onclick="filterDates('2025', this)">2025</button>
+        <button class="tab" onclick="filterDates('older', this)">Older</button>
+      </div>
+    </div>
+    <div class="date-list" id="dateList"></div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ——— Data ———
+  const historicalDates = [
+    "2020-03-24","2020-04-16","2020-05-07","2020-06-04","2020-07-05",
+    "2020-08-03","2020-08-30","2020-09-27","2020-10-25","2020-11-25","2020-12-31",
+    "2021-01-22","2021-02-24","2021-03-31","2021-04-30","2021-05-27",
+    "2021-06-24","2021-08-13","2021-09-10","2021-10-05","2021-11-08","2021-12-05",
+    "2022-01-01","2022-01-30","2022-02-27","2022-03-25","2022-04-22",
+    "2022-05-31","2022-06-29","2022-07-27","2022-08-26","2022-10-07",
+    "2022-11-01","2022-11-28","2022-12-29",
+    "2023-01-31","2023-03-01","2023-03-29","2023-04-24","2023-05-21",
+    "2023-06-18","2023-07-20","2023-09-23","2023-10-21","2023-11-23","2023-12-19",
+    "2024-01-16","2024-02-14","2024-03-19","2024-04-18","2024-06-03",
+    "2024-07-02","2024-08-25","2024-09-28","2024-10-31","2024-11-29","2024-12-29",
+    "2025-01-31","2025-02-26","2025-03-21","2025-04-13","2025-05-14",
+    "2025-06-07","2025-07-11","2025-08-09","2025-09-04","2025-09-30",
+    "2025-10-29","2025-12-01","2025-12-31",
+    "2026-01-28","2026-02-24","2026-03-23"
+  ];
+
+  let dates = JSON.parse(localStorage.getItem('lunaDates') || 'null') || historicalDates;
+  let email = localStorage.getItem('lunaEmail') || '';
+  let reminderDays = parseInt(localStorage.getItem('lunaReminderDays') || '3');
+  let currentFilter = 'all';
+
+  const affirmations = [
+    "\"Your body holds the wisdom of the moon — cyclical, powerful, and beautifully in tune.\"",
+    "\"Every cycle is a reminder of your incredible strength and resilience.\"",
+    "\"Honor your rhythm. Your body knows exactly what it's doing.\"",
+    "\"You are nature's most extraordinary creation — embrace every phase of your cycle.\"",
+    "\"Like the moon, you wax and wane — and in every phase, you are whole.\""
+  ];
+
+  function save() {
+    localStorage.setItem('lunaDates', JSON.stringify(dates));
+  }
+
+  function formatDate(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function formatShort(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+
+  function daysBetween(a, b) {
+    const d1 = new Date(a + 'T00:00:00');
+    const d2 = new Date(b + 'T00:00:00');
+    return Math.round((d2 - d1) / 86400000);
+  }
+
+  function daysFromToday(dateStr) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const d = new Date(dateStr + 'T00:00:00');
+    return Math.round((d - today) / 86400000);
+  }
+
+  function getAvgCycle() {
+    const sorted = [...dates].sort();
+    if (sorted.length < 2) return 28;
+    let diffs = [];
+    for (let i = 1; i < Math.min(sorted.length, 7); i++) {
+      const d = daysBetween(sorted[sorted.length - 1 - i], sorted[sorted.length - i]);
+      if (d > 15 && d < 60) diffs.push(d);
+    }
+    if (!diffs.length) return 28;
+    return Math.round(diffs.reduce((a,b)=>a+b,0) / diffs.length);
+  }
+
+  function getNextDate(fromDate, cycleLen) {
+    const d = new Date(fromDate + 'T00:00:00');
+    d.setDate(d.getDate() + cycleLen);
+    return d.toISOString().slice(0,10);
+  }
+
+  function updateDashboard() {
+    const sorted = [...dates].sort();
+    const last = sorted[sorted.length - 1];
+    const avg = getAvgCycle();
+    const next = last ? getNextDate(last, avg) : null;
+
+    // Affirmation
+    document.getElementById('affirmation').textContent = affirmations[Math.floor(Math.random() * affirmations.length)];
+
+    if (last) {
+      const dAgo = daysFromToday(last);
+      document.getElementById('lastDateStat').textContent = formatShort(last);
+      document.getElementById('lastDaysAgo').textContent = dAgo === 0 ? 'Today' : dAgo < 0 ? `${Math.abs(dAgo)} days ago` : `In ${dAgo} days`;
+    }
+
+    if (next) {
+      const dUntil = daysFromToday(next);
+      document.getElementById('nextDateStat').textContent = formatShort(next);
+      document.getElementById('nextDaysUntil').textContent = dUntil > 0 ? `In ${dUntil} days` : dUntil === 0 ? 'Today!' : `${Math.abs(dUntil)} days ago`;
+
+      // Prediction card
+      document.getElementById('predDate').textContent = formatDate(next);
+      document.getElementById('predDays').textContent = dUntil > 0 ? `${dUntil} days from now` : dUntil === 0 ? '🌸 Expected today!' : `Overdue by ${Math.abs(dUntil)} days`;
+
+      const rDays = parseInt(document.getElementById('reminderDays').value || reminderDays);
+      const reminderDate = new Date(next + 'T00:00:00');
+      reminderDate.setDate(reminderDate.getDate() - rDays);
+      document.getElementById('reminderWindow').textContent = `💌 Email reminder scheduled from ${reminderDate.toLocaleDateString('en-GB', {day:'numeric', month:'long'})}`;
+    }
+
+    document.getElementById('avgCycleStat').textContent = avg;
+    document.getElementById('totalEntries').textContent = `${dates.length} cycles logged`;
+    document.getElementById('avgCycleNote').textContent = dates.length >= 2 ? `Average calculated from your last ${Math.min(dates.length-1,6)} cycles` : 'Log more dates for a more accurate average';
+  }
+
+  function renderList() {
+    const list = document.getElementById('dateList');
+    let filtered = [...dates].sort().reverse();
+
+    if (currentFilter === '2026') filtered = filtered.filter(d => d.startsWith('2026'));
+    else if (currentFilter === '2025') filtered = filtered.filter(d => d.startsWith('2025'));
+    else if (currentFilter === 'older') filtered = filtered.filter(d => !d.startsWith('2025') && !d.startsWith('2026'));
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty-state">No dates in this range yet...</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map((d, i) => {
+      const realIdx = dates.indexOf(d);
+      const dAgo = daysFromToday(d);
+      const daysLabel = dAgo === 0 ? 'Today' : dAgo > 0 ? `in ${dAgo} days` : `${Math.abs(dAgo)} days ago`;
+      return `
+        <div class="date-item" id="item-${realIdx}">
+          <div class="date-item-left">
+            <div class="date-dot"></div>
+            <div>
+              <div class="date-text" id="dt-${realIdx}">${formatDate(d)}</div>
+              <div class="date-days">${daysLabel}</div>
+            </div>
+          </div>
+          <div class="date-actions">
+            <span class="date-year-badge">${d.slice(0,4)}</span>
+            <button class="icon-btn edit" onclick="startEdit(${realIdx})" title="Edit">✏️</button>
+            <button class="icon-btn delete" onclick="deleteDate(${realIdx})" title="Delete">🗑</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function startEdit(idx) {
+    const item = document.getElementById(`item-${idx}`);
+    if (item.classList.contains('editing')) return;
+    item.classList.add('editing');
+    document.getElementById(`dt-${idx}`).innerHTML = `
+      <input type="date" class="edit-input" id="editInput-${idx}" value="${dates[idx]}">
+      <button class="save-btn" onclick="saveEdit(${idx})">Save</button>
+    `;
+  }
+
+  function saveEdit(idx) {
+    const val = document.getElementById(`editInput-${idx}`).value;
+    if (!val) return;
+    dates[idx] = val;
+    save();
+    updateDashboard();
+    renderList();
+    showToast('Date updated ✨');
+  }
+
+  function deleteDate(idx) {
+    if (!confirm('Remove this date from your tracker?')) return;
+    dates.splice(idx, 1);
+    save();
+    updateDashboard();
+    renderList();
+    showToast('Date removed');
+  }
+
+  function addDate() {
+    const val = document.getElementById('newDate').value;
+    if (!val) { showToast('Please select a date 📅'); return; }
+    if (dates.includes(val)) { showToast('This date is already logged ✓'); return; }
+    dates.push(val);
+    save();
+    updateDashboard();
+    renderList();
+    document.getElementById('newDate').value = '';
+    showToast('Period date added 🌸');
+  }
+
+  function scheduleReminder() {
+    const emailVal = document.getElementById('emailInput').value.trim();
+    const rDays = document.getElementById('reminderDays').value;
+    const statusEl = document.getElementById('notifStatus');
+
+    if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      statusEl.className = 'notif-status warning';
+      statusEl.textContent = '⚠️ Please enter a valid email address.';
+      return;
+    }
+
+    const sorted = [...dates].sort();
+    const last = sorted[sorted.length - 1];
+    if (!last) {
+      statusEl.className = 'notif-status warning';
+      statusEl.textContent = '⚠️ Please log at least one period date first.';
+      return;
+    }
+
+    email = emailVal;
+    reminderDays = parseInt(rDays);
+    localStorage.setItem('lunaEmail', email);
+    localStorage.setItem('lunaReminderDays', reminderDays);
+
+    const avg = getAvgCycle();
+    const next = getNextDate(last, avg);
+    const reminderDate = new Date(next + 'T00:00:00');
+    reminderDate.setDate(reminderDate.getDate() - reminderDays);
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    const reminderFormatted = reminderDate.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+    const nextFormatted = formatDate(next);
+
+    if (reminderDate <= today) {
+      statusEl.className = 'notif-status info';
+      statusEl.innerHTML = `🌸 <strong>Reminder is active!</strong><br>
+        Your next period is expected on <strong>${nextFormatted}</strong>.<br>
+        Reminder window started on ${reminderFormatted}.<br>
+        <span style="opacity:0.8;font-size:0.78rem;font-style:italic;">Note: Email delivery requires a backend service. Save this info and set a calendar reminder!</span>`;
+    } else {
+      statusEl.className = 'notif-status success';
+      statusEl.innerHTML = `✅ <strong>Reminder saved for ${emailVal}</strong><br>
+        Next period: <strong>${nextFormatted}</strong><br>
+        Reminder starts: <strong>${reminderFormatted}</strong> (${rDays} days before).<br>
+        <span style="opacity:0.8;font-size:0.78rem;font-style:italic;">Tip: Set a calendar event on ${reminderFormatted} to check in!</span>`;
+    }
+
+    updateDashboard();
+    showToast('Reminder configured 💌');
+  }
+
+  function filterDates(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderList();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Set default date to today
+  document.getElementById('newDate').value = new Date().toISOString().slice(0,10);
+
+  // Pre-fill email if saved
+  if (email) document.getElementById('emailInput').value = email;
+  document.getElementById('reminderDays').value = reminderDays;
+
+  // Init
+  updateDashboard();
+  renderList();
+
+  // ── PDF REPORT GENERATOR ─────────────────────────────────────────────────
+  async function generateReport() {
+    const btn = document.getElementById('exportBtn');
+    const prog = document.getElementById('exportProgress');
+    const fill = document.getElementById('progressFill');
+    const msg  = document.getElementById('exportMsg');
+
+    btn.disabled = true;
+    prog.style.display = 'block';
+
+    function setProgress(pct, text) {
+      fill.style.width = pct + '%';
+      msg.textContent = text;
+    }
+
+    setProgress(10, 'Loading PDF engine...');
+
+    // Load jsPDF dynamically
+    if (!window.jspdf) {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+
+    setProgress(25, 'Calculating your cycle data...');
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+    const PW = 210, PH = 297;
+    const ML = 18, MR = 18, MT = 14;
+    const CW = PW - ML - MR;
+
+    // ── Colours
+    const C = {
+      roseDeep: [139,58,66], rose: [201,112,122], roseLight: [232,164,172],
+      rosePale: [249,239,240], blush: [242,217,220], cream: [253,248,245],
+      white: [255,255,255], textDark: [44,31,34], textMid: [107,74,80],
+      textSoft: [160,120,128], gold: [201,169,110],
+      green: [34,134,58], amber: [180,83,9]
+    };
+
+    const sorted = [...dates].sort();
+    const avg = getAvgCycle();
+    const allCycles = [];
+    for (let i = 1; i < sorted.length; i++) {
+      const d = daysBetween(sorted[i-1], sorted[i]);
+      allCycles.push(d);
+    }
+    const cycleAvg = allCycles.length ? Math.round(allCycles.reduce((a,b)=>a+b,0)/allCycles.length) : 28;
+    const cycleMin = allCycles.length ? Math.min(...allCycles) : 0;
+    const cycleMax = allCycles.length ? Math.max(...allCycles) : 0;
+    const cycleDev = allCycles.length > 1
+      ? Math.round(Math.sqrt(allCycles.reduce((s,c)=>s+(c-cycleAvg)**2,0)/allCycles.length)*10)/10
+      : 0;
+    const THRESH = 7;
+    const shortT = cycleAvg - THRESH, longT = cycleAvg + THRESH;
+    const regularCount = allCycles.filter(c => c >= shortT && c <= longT).length;
+    const regularPct = allCycles.length ? Math.round(regularCount/allCycles.length*100) : 0;
+
+    const last = sorted[sorted.length-1];
+    const predictions6 = [];
+    for (let i = 1; i <= 6; i++) {
+      const d = new Date(last + 'T00:00:00');
+      d.setDate(d.getDate() + cycleAvg * i);
+      predictions6.push(d.toISOString().slice(0,10));
+    }
+
+    let pageNum = 0;
+
+    // ── Page helpers ─────────────────────────────────────────────────────────
+    function newPage() {
+      if (pageNum > 0) doc.addPage();
+      pageNum++;
+      // Cream bg
+      doc.setFillColor(...C.cream);
+      doc.rect(0, 0, PW, PH, 'F');
+      // Top bar
+      doc.setFillColor(...C.roseDeep);
+      doc.rect(0, 0, PW, 12, 'F');
+      // Bottom bar
+      doc.setFillColor(...C.rosePale);
+      doc.rect(0, PH-10, PW, 10, 'F');
+      // Left accent
+      doc.setFillColor(...C.blush);
+      doc.rect(0, 12, 3, PH-22, 'F');
+      // Header text
+      doc.setTextColor(...C.white);
+      doc.setFontSize(7);
+      doc.text('LUNA CYCLE — PERSONAL PERIOD REPORT', ML, 8);
+      doc.text(`Generated ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`, PW-MR, 8, {align:'right'});
+      // Footer
+      doc.setTextColor(...C.textSoft);
+      doc.setFontSize(7);
+      doc.text(`Page ${pageNum}  ·  Luna Cycle Tracker  ·  Confidential`, PW/2, PH-4, {align:'center'});
+      return MT + 10;
+    }
+
+    function sectionHeader(y, num, title) {
+      doc.setFontSize(13);
+      doc.setFont('helvetica','bold');
+      doc.setTextColor(...C.roseDeep);
+      doc.text(`${num}  ${title}`, ML, y);
+      y += 3;
+      doc.setDrawColor(...C.blush);
+      doc.setLineWidth(0.4);
+      doc.line(ML, y, ML+CW, y);
+      return y + 5;
+    }
+
+    function statBox(x, y, w, h, label, value, sub, bg) {
+      doc.setFillColor(...(bg || C.rosePale));
+      doc.roundedRect(x, y, w, h, 4, 4, 'F');
+      doc.setFontSize(18);
+      doc.setFont('helvetica','bold');
+      doc.setTextColor(...C.roseDeep);
+      doc.text(String(value), x+w/2, y+h/2+2, {align:'center'});
+      doc.setFontSize(7);
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(...C.textSoft);
+      doc.text(label.toUpperCase(), x+w/2, y+8, {align:'center'});
+      if (sub) {
+        doc.setFontSize(7.5);
+        doc.setFont('helvetica','italic');
+        doc.setTextColor(...C.rose);
+        doc.text(sub, x+w/2, y+h-5, {align:'center'});
+      }
+    }
+
+    function tableHeader(x, y, cols, widths, rowH) {
+      doc.setFillColor(...C.roseDeep);
+      doc.roundedRect(x, y, widths.reduce((a,b)=>a+b,0), rowH, 2, 2, 'F');
+      let cx = x;
+      doc.setFontSize(8);
+      doc.setFont('helvetica','bold');
+      doc.setTextColor(...C.white);
+      cols.forEach((c,i) => {
+        doc.text(c, cx + widths[i]/2, y + rowH/2 + 2.5, {align:'center'});
+        cx += widths[i];
+      });
+      return y + rowH;
+    }
+
+    function tableRow(x, y, cells, widths, rowH, idx, statusColors) {
+      doc.setFillColor(...(idx % 2 === 0 ? C.white : C.rosePale));
+      const totalW = widths.reduce((a,b)=>a+b,0);
+      doc.rect(x, y, totalW, rowH, 'F');
+      let cx = x;
+      doc.setFontSize(8);
+      doc.setFont('helvetica','normal');
+      cells.forEach((cell, i) => {
+        if (statusColors && i === statusColors.col) {
+          doc.setTextColor(...(statusColors.map[cell] || C.textDark));
+          doc.setFont('helvetica','bold');
+        } else {
+          doc.setTextColor(...C.textDark);
+          doc.setFont('helvetica','normal');
+        }
+        doc.text(String(cell), cx + widths[i]/2, y + rowH/2 + 2.5, {align:'center'});
+        cx += widths[i];
+      });
+      // grid line
+      doc.setDrawColor(...C.blush);
+      doc.setLineWidth(0.2);
+      doc.line(x, y+rowH, x+totalW, y+rowH);
+      return y + rowH;
+    }
+
+    // ── PAGE 1: Cover ────────────────────────────────────────────────────────
+    let y = newPage();
+    setProgress(35, 'Building cover page...');
+
+    // Rose circle
+    doc.setFillColor(...C.rose);
+    doc.circle(PW/2, y+14, 14, 'F');
+    doc.setFontSize(20);
+    doc.setTextColor(...C.white);
+    doc.text('🌸', PW/2, y+18, {align:'center'});
+    y += 32;
+
+    doc.setFontSize(28);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(...C.roseDeep);
+    doc.text('Luna Cycle', PW/2, y, {align:'center'});
+    y += 8;
+    doc.setFontSize(11);
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(...C.textSoft);
+    doc.text('Personal Period Health Report', PW/2, y, {align:'center'});
+    y += 5;
+    doc.setFontSize(9);
+    doc.setTextColor(...C.rose);
+    doc.text('March 2020 — March 2026', PW/2, y, {align:'center'});
+    y += 10;
+
+    // Stat boxes (4 across)
+    const sbW = (CW-9)/4, sbH = 20;
+    statBox(ML,       y, sbW, sbH, 'Total Cycles',  dates.length, 'periods logged', C.rosePale);
+    statBox(ML+sbW+3, y, sbW, sbH, 'Avg Cycle',     `${cycleAvg}d`, 'between periods', C.blush);
+    statBox(ML+sbW*2+6, y, sbW, sbH, 'Regularity', `${regularPct}%`, 'within normal range', C.rosePale);
+    statBox(ML+sbW*3+9, y, sbW, sbH, 'Years Tracked', '6', '2020–2026', C.blush);
+    y += sbH + 8;
+
+    // Divider
+    doc.setDrawColor(...C.blush); doc.setLineWidth(0.5);
+    doc.line(ML, y, ML+CW, y); y += 6;
+
+    // Quote
+    doc.setFontSize(10);
+    doc.setFont('helvetica','italic');
+    doc.setTextColor(...C.textMid);
+    doc.text('"Your cycle is not a burden — it is your body\'s most intimate conversation with you."', PW/2, y, {align:'center', maxWidth: CW});
+    y += 12;
+
+    // ── SECTION 1: Cycle Analysis ─────────────────────────────────────────
+    if (document.getElementById('ropt-cycles').checked) {
+      setProgress(45, 'Building cycle analysis...');
+      y = sectionHeader(y, '01', 'Cycle Length Analysis');
+
+      doc.setFontSize(9);
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(...C.textMid);
+      const analysisText = `Based on ${allCycles.length} recorded cycles, your average is ${cycleAvg} days (±${cycleDev} days). Shortest: ${cycleMin} days. Longest: ${cycleMax} days. Healthy range: 21–35 days.`;
+      const lines = doc.splitTextToSize(analysisText, CW);
+      doc.text(lines, ML, y); y += lines.length * 5 + 4;
+
+      // Table
+      const cW2 = [10, 30, 30, 18, 18, 26];
+      const cH2 = ['#','Period Date','Previous Date','Gap','vs Avg','Status'];
+      y = tableHeader(ML, y, cH2, cW2, 7);
+
+      for (let i = 0; i < allCycles.length; i++) {
+        if (y > PH - 20) { y = newPage(); y = tableHeader(ML, y, cH2, cW2, 7); }
+        const cl = allCycles[i];
+        const diff = cl - cycleAvg;
+        const status = cl < shortT ? 'Short' : cl > longT ? 'Long' : 'Normal';
+        const row = [i+1, formatDate(sorted[i+1]), formatDate(sorted[i]),
+                     `${cl}d`, `${diff>0?'+':''}${diff}d`, status];
+        y = tableRow(ML, y, row, cW2, 6.5, i, {
+          col: 5, map: { Normal: C.green, Short: C.amber, Long: C.roseDeep }
+        });
+      }
+
+      y += 3;
+      doc.setFontSize(7.5); doc.setFont('helvetica','italic'); doc.setTextColor(...C.textSoft);
+      doc.text(`* Normal: ${shortT}–${longT} days  |  Short: <${shortT} days  |  Long: >${longT} days`, ML, y);
+      y += 6;
+    }
+
+    // ── SECTION 2: Irregularity ──────────────────────────────────────────
+    if (document.getElementById('ropt-irregular').checked) {
+      setProgress(60, 'Building irregularity notes...');
+      if (y > PH - 60) { y = newPage(); } else { y += 4; }
+      y = sectionHeader(y, '02', 'Irregularity Notes & Insights');
+
+      doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(...C.textMid);
+      const irrText = `Out of ${allCycles.length} total cycles, ${regularCount} were regular (${regularPct}%) and ${allCycles.length - regularCount} were irregular.`;
+      doc.text(irrText, ML, y); y += 7;
+
+      // Mini stat row
+      const sW = (CW-6)/3;
+      statBox(ML,        y, sW, 16, 'Regular Cycles',   regularCount,                  `${regularPct}% of total`, C.rosePale);
+      statBox(ML+sW+3,   y, sW, 16, 'Short Cycles',     allCycles.filter(c=>c<shortT).length, `< ${shortT} days`, C.blush);
+      statBox(ML+sW*2+6, y, sW, 16, 'Long Cycles',      allCycles.filter(c=>c>longT).length,  `> ${longT} days`, C.rosePale);
+      y += 22;
+
+      // Irregular detail table
+      const irrCycles = allCycles.map((c,i) => ({c, i})).filter(({c}) => c < shortT || c > longT);
+      if (irrCycles.length) {
+        const iW = [26, 22, 28, 18, 38];
+        const iH = ['Date','Length','Diff from Avg','Type','Note'];
+        y = tableHeader(ML, y, iH, iW, 7);
+        irrCycles.forEach(({c,i}, ri) => {
+          if (y > PH-20) { y = newPage(); y = tableHeader(ML, y, iH, iW, 7); }
+          const diff = c - cycleAvg;
+          const t = c < shortT ? 'Short' : 'Long';
+          const note = Math.abs(diff) > 14 ? 'May indicate stress' : 'Mild variation';
+          y = tableRow(ML, y, [formatDate(sorted[i+1]),`${c}d`,`${diff>0?'+':''}${diff}d`,t,note], iW, 6.5, ri, {col:3, map:{Short:C.amber, Long:C.roseDeep}});
+        });
+        y += 3;
+      }
+
+      // Year by year
+      if (y > PH - 50) { y = newPage(); } else { y += 4; }
+      doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(...C.roseDeep);
+      doc.text('Year-by-Year Summary', ML, y); y += 5;
+      const years = [...new Set(sorted.map(d=>d.slice(0,4)))];
+      const yW = [20,20,24,22,22,24];
+      const yH = ['Year','Cycles','Avg','Min','Max','Regularity'];
+      y = tableHeader(ML, y, yH, yW, 7);
+      years.forEach((yr, ri) => {
+        const yrDates = sorted.filter(d => d.startsWith(yr));
+        const yrCycles = [];
+        for (let i = 1; i < sorted.length; i++) {
+          if (sorted[i].startsWith(yr)) yrCycles.push(daysBetween(sorted[i-1], sorted[i]));
+        }
+        if (!yrCycles.length) return;
+        const ya = Math.round(yrCycles.reduce((a,b)=>a+b,0)/yrCycles.length);
+        const yr_reg = Math.round(yrCycles.filter(c=>c>=shortT&&c<=longT).length/yrCycles.length*100);
+        if (y > PH-20) { y = newPage(); y = tableHeader(ML, y, yH, yW, 7); }
+        y = tableRow(ML, y, [yr, yrCycles.length, `${ya}d`, `${Math.min(...yrCycles)}d`, `${Math.max(...yrCycles)}d`, `${yr_reg}%`], yW, 6.5, ri, null);
+      });
+      y += 4;
+    }
+
+    // ── SECTION 3: Predictions ──────────────────────────────────────────
+    if (document.getElementById('ropt-predictions').checked) {
+      setProgress(75, 'Building predictions...');
+      if (y > PH - 80) { y = newPage(); } else { y += 6; }
+      y = sectionHeader(y, '03', 'Predictions — Next 6 Months');
+
+      doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(...C.textMid);
+      const predText = `Based on your last period on ${formatDate(last)} and your average cycle of ${cycleAvg} days. Reminder begins 3 days before each expected date.`;
+      const pLines = doc.splitTextToSize(predText, CW);
+      doc.text(pLines, ML, y); y += pLines.length*5+4;
+
+      const pW = [32,34,30,34,24];
+      const pH2 = ['Month','Expected Date','Days Away','Reminder From','Phase'];
+      const phases2 = ['🌑 New Moon','🌒 Waxing','🌕 Full Moon','🌖 Waning','🌑 New Moon','🌒 Waxing'];
+      y = tableHeader(ML, y, pH2, pW, 7);
+      const todayStr = new Date().toISOString().slice(0,10);
+      predictions6.forEach((pred, ri) => {
+        if (y > PH-20) { y = newPage(); y = tableHeader(ML, y, pH2, pW, 7); }
+        const dUntil = daysBetween(todayStr, pred);
+        const rem = new Date(pred+'T00:00:00'); rem.setDate(rem.getDate()-3);
+        const remStr = rem.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+        const dStr = dUntil > 0 ? `In ${dUntil}d` : dUntil===0 ? 'Today' : `${Math.abs(dUntil)}d ago`;
+        const rowData = [
+          new Date(pred+'T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}),
+          formatDate(pred), dStr, remStr, phases2[ri]
+        ];
+        // Highlight upcoming
+        if (dUntil >= 0 && dUntil <= 10) {
+          doc.setFillColor(...C.blush);
+          doc.rect(ML, y, pW.reduce((a,b)=>a+b,0), 7, 'F');
+        }
+        y = tableRow(ML, y, rowData, pW, 7, ri, null);
+      });
+      y += 3;
+      doc.setFontSize(7.5); doc.setFont('helvetica','italic'); doc.setTextColor(...C.textSoft);
+      doc.text('* Estimates based on average cycle. Actual dates may vary ±3–5 days.', ML, y);
+      y += 8;
+    }
+
+    // ── SECTION 4: Full History ──────────────────────────────────────────
+    if (document.getElementById('ropt-history').checked) {
+      setProgress(88, 'Building date history...');
+      if (y > PH - 60) { y = newPage(); } else { y += 4; }
+      y = sectionHeader(y, '04', 'Complete Period History');
+
+      doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(...C.textMid);
+      doc.text(`All ${dates.length} logged period dates from ${formatDate(sorted[0])} to ${formatDate(sorted[sorted.length-1])}.`, ML, y);
+      y += 7;
+
+      // 3-column layout
+      const colW3 = (CW-6)/3;
+      const chunk = Math.ceil(sorted.length/3);
+      const cols3 = [sorted.slice(0,chunk), sorted.slice(chunk,2*chunk), sorted.slice(2*chunk)];
+      const maxRows = Math.max(...cols3.map(c=>c.length));
+
+      // Column headers
+      [0,1,2].forEach(ci => {
+        doc.setFillColor(...C.roseDeep);
+        doc.rect(ML + ci*(colW3+3), y, colW3, 7, 'F');
+        doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(...C.white);
+        doc.text('#  Date', ML + ci*(colW3+3) + colW3/2, y+5, {align:'center'});
+      });
+      y += 7;
+
+      for (let r = 0; r < maxRows; r++) {
+        if (y > PH - 16) {
+          y = newPage();
+          [0,1,2].forEach(ci => {
+            doc.setFillColor(...C.roseDeep);
+            doc.rect(ML + ci*(colW3+3), y, colW3, 7, 'F');
+            doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(...C.white);
+            doc.text('#  Date', ML + ci*(colW3+3) + colW3/2, y+5, {align:'center'});
+          });
+          y += 7;
+        }
+        const bg = r % 2 === 0 ? C.white : C.rosePale;
+        [0,1,2].forEach(ci => {
+          doc.setFillColor(...bg);
+          doc.rect(ML + ci*(colW3+3), y, colW3, 6, 'F');
+          if (cols3[ci][r]) {
+            const globalIdx = ci*chunk + r + 1;
+            doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(...C.textDark);
+            doc.text(`${globalIdx}.  ${formatDate(cols3[ci][r])}`, ML + ci*(colW3+3) + 3, y+4.5);
+          }
+        });
+        doc.setDrawColor(...C.blush); doc.setLineWidth(0.2);
+        doc.line(ML, y+6, ML+CW, y+6);
+        y += 6;
+      }
+      y += 6;
+    }
+
+    // ── Closing ──────────────────────────────────────────────────────────
+    if (y > PH - 30) { y = newPage(); } else { y += 6; }
+    doc.setDrawColor(...C.blush); doc.setLineWidth(0.5);
+    doc.line(ML, y, ML+CW, y); y += 8;
+    doc.setFontSize(11); doc.setFont('helvetica','italic'); doc.setTextColor(...C.rose);
+    doc.text('"Every cycle tells a story. Yours is one of strength, rhythm, and resilience."', PW/2, y, {align:'center', maxWidth: CW});
+    y += 7;
+    doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(...C.textSoft);
+    doc.text(`Luna Cycle Tracker  ·  Report generated ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`, PW/2, y, {align:'center'});
+
+    setProgress(100, 'Finalising...');
+    setTimeout(() => {
+      doc.save('Luna_Cycle_Report.pdf');
+      prog.style.display = 'none';
+      btn.disabled = false;
+      showToast('Report downloaded successfully! 🌸');
+    }, 400);
+  }
+
+</script>
+</body>
+</html>
